@@ -38,7 +38,7 @@ internal class ImportQcHelpersTest {
         val actual =
             parseMultiple0xB826(
                 qcMessage("B0CD", "LTE RRC Supported CA Combos", ltePayload) +
-                    qcMessage("B826", "NR5G RRC Supported CA Combos", nrPayload)
+                    qcMessage("B826", "NR5G RRC Supported CA Combos", nrPayload),
             )
 
         assertTrue(expected.enDcCombos.isNotEmpty())
@@ -53,7 +53,7 @@ internal class ImportQcHelpersTest {
         val actual =
             parseMultiple0xBOCD(
                 qcMessage("B826", "NR5G RRC Supported CA Combos", nrPayload) +
-                    qcMessage("B0CD", "LTE RRC Supported CA Combos", ltePayload)
+                    qcMessage("B0CD", "LTE RRC Supported CA Combos", ltePayload),
             )
 
         assertTrue(expected.lteCombos.isNotEmpty())
@@ -82,7 +82,7 @@ internal class ImportQcHelpersTest {
         val actual =
             parseMultiple0xB826(
                 qcMessage("B826", "NR5G RRC Supported CA Combos", invalid) +
-                    qcMessage("B826", "NR5G RRC Supported CA Combos", nrPayload)
+                    qcMessage("B826", "NR5G RRC Supported CA Combos", nrPayload),
             )
 
         assertEquals(expected.enDcCombos, actual.enDcCombos)

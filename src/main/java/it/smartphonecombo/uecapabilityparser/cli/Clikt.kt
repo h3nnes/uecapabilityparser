@@ -29,7 +29,6 @@ import it.smartphonecombo.uecapabilityparser.server.ServerMode
 import it.smartphonecombo.uecapabilityparser.util.Config
 import it.smartphonecombo.uecapabilityparser.util.MultiParsing
 import it.smartphonecombo.uecapabilityparser.util.Parsing
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 object Clikt : CliktCommand(name = "uecapabilityparser") {
@@ -72,8 +71,9 @@ object Cli : CliktCommand(name = "cli") {
             .validate {
                 require(it.size == inputsList.size) { HelpMessage.ERROR_TYPE_INPUT_MISMATCH }
                 val singleType = LogType.singleInput
-                val singleInputs =
-                    inputsList.filterIndexed { index, _ -> LogType.of(it[index]) in singleType }
+                val singleInputs = inputsList.filterIndexed { index, _ ->
+                    LogType.of(it[index]) in singleType
+                }
                 require(singleInputs.all { inputs -> inputs.size == 1 }) {
                     HelpMessage.ERROR_MULTIPLE_INPUTS_UNSUPPORTED
                 }

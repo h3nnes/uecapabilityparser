@@ -44,7 +44,7 @@ object ImportMtkNr : ImportCapabilities {
             MAIN_CAP +
                 """NR DL FSpCC\[(\d+)],\s*""" +
                 """scs\[(\w+)],\s*bw\[(\w+)],\s*bw90m\[(\w+)],\s*""" +
-                """mimo\[(\w+)],\s*modulation\[(\w+)]"""
+                """mimo\[(\w+)],\s*modulation\[(\w+)]""",
         )
 
     // Regex for NR UL FSpCC definitions
@@ -53,7 +53,7 @@ object ImportMtkNr : ImportCapabilities {
             MAIN_CAP +
                 """NR UL FSpCC\[(\d+)],\s*""" +
                 """scs\[(\w+)],\s*bw\[(\w+)],\s*bw90m\[(\w+)],\s*""" +
-                """cb_mimo\[(\w+)],.*?modulation\[(\w+)]"""
+                """cb_mimo\[(\w+)],.*?modulation\[(\w+)]""",
         )
 
     // Regex for EUTRA DL FSpCC definitions
@@ -76,7 +76,7 @@ object ImportMtkNr : ImportCapabilities {
                 """(?:\[([^\]]*)])?""" +
                 """(?:\[([^\]]*)])?""" +
                 """(?:\[([^\]]*)])?""" +
-                """(?:\[([^\]]*)])?"""
+                """(?:\[([^\]]*)])?""",
         )
 
     // Regex for NR UL Feature Set -> FSpCC ID mappings
@@ -87,7 +87,7 @@ object ImportMtkNr : ImportCapabilities {
                 """\[([^\]]*)]""" +
                 """(?:\[([^\]]*)])?""" +
                 """(?:\[([^\]]*)])?""" +
-                """(?:\[([^\]]*)])?"""
+                """(?:\[([^\]]*)])?""",
         )
 
     // Regex for EUTRA DL Feature Set -> FSpCC ID mappings
@@ -99,7 +99,7 @@ object ImportMtkNr : ImportCapabilities {
                 """(?:\[([^\]]*)])?""" +
                 """(?:\[([^\]]*)])?""" +
                 """(?:\[([^\]]*)])?""" +
-                """(?:\[([^\]]*)])?"""
+                """(?:\[([^\]]*)])?""",
         )
 
     // Regex for EUTRA UL Feature Set -> FSpCC ID mappings
@@ -111,7 +111,7 @@ object ImportMtkNr : ImportCapabilities {
                 """(?:\[([^\]]*)])?""" +
                 """(?:\[([^\]]*)])?""" +
                 """(?:\[([^\]]*)])?""" +
-                """(?:\[([^\]]*)])?"""
+                """(?:\[([^\]]*)])?""",
         )
 
     // Regex for FSC definitions
@@ -121,27 +121,27 @@ object ImportMtkNr : ImportCapabilities {
         Regex(MAIN_CAP + """FSC\[(\d+)],\s*(?:band num\[\d+],\s*)?D/U((?:\[[^\]]+/[^\]]+])+)""")
     private val reDuPair = Regex("""\[([^/]+)/([^\]]+)]""")
 
-    // Regex for combo lines - supports old, new, and realme 7 5G trace formats:
+    // Regex for combo lines - supports three different formats:
     // New: [CAP]CA idx [0] NL1 bc, num[1] DL: ... UL: ... FSC[1], BC info[...]
     // Old: [MAIN][CAP] CA idx [1], NL1 CA band comb, band num[1], DL: ..., UL: ..., FSC[2]
-    // realme 7 5G: [MAIN][CAP] NL1 CA band comb, band num[1], DL: ..., UL: ..., FSC[1]
+    // Old no CA idx: [MAIN][CAP] NL1 CA band comb, band num[1], DL: ..., UL: ..., FSC[1]
     private val reComboNew =
         Regex(
             CAP +
-                """CA idx \[(\d+)] NL1 bc, num\[(\d+)]\s+""" +
-                """DL:\s+([\w_]+)\s+UL:\s+([\w_]+)\s+FSC\[(\d+)]"""
+                """CA idx \[\d+] NL1 bc, num\[(\d+)]\s+""" +
+                """DL:\s+([\w_]+)\s+UL:\s+([\w_]+)\s+FSC\[(\d+)]""",
         )
     private val reComboOld =
         Regex(
             MAIN_CAP +
-                """CA idx \[(\d+)],\s*NL1 CA band comb,\s*band num\[(\d+)],\s*""" +
-                """DL:\s+([\w_]+),\s*UL:\s+([\w_]+),\s*FSC\[(\d+)]"""
+                """CA idx \[\d+],\s*NL1 CA band comb,\s*band num\[(\d+)],\s*""" +
+                """DL:\s+([\w_]+),\s*UL:\s+([\w_]+),\s*FSC\[(\d+)]""",
         )
-    private val reComboNoIdx =
+    private val reComboNoCaIdx =
         Regex(
             MAIN_CAP +
-                """()NL1 CA band comb,\s*band num\[(\d+)],\s*""" +
-                """DL:\s+([\w_]+),\s*UL:\s+([\w_]+),\s*FSC\[(\d+)]"""
+                """NL1 CA band comb,\s*band num\[(\d+)],\s*""" +
+                """DL:\s+([\w_]+),\s*UL:\s+([\w_]+),\s*FSC\[(\d+)]""",
         )
 
     // Regex for individual band component in DL/UL strings
@@ -203,7 +203,9 @@ object ImportMtkNr : ImportCapabilities {
             val tag = extractTag(line)
 
             when (tag) {
-                "CA idx" -> parseComboLine(line)?.let { combos.add(it) }
+                // Some old devices, like Realme 7 5G, use a format without CA idx tag
+                "CA idx",
+                "NL1 CA band comb, band num" -> parseComboLine(line)?.let { combos.add(it) }
                 "NR DL FSpCC" ->
                     parseNrFspccLine(line, LinkDirection.DOWNLINK)?.let { nrDlFspcc += it }
                 "NR UL FSpCC" ->
@@ -262,8 +264,7 @@ object ImportMtkNr : ImportCapabilities {
         // trim
         tag = tag.trim()
 
-        // realme 7 5G variant omits the leading "CA idx [N]" prefix
-        return if (tag.startsWith("NL1 CA band comb")) "CA idx" else tag
+        return tag
     }
 
     /**
@@ -378,10 +379,13 @@ object ImportMtkNr : ImportCapabilities {
      */
     private fun parseComboLine(line: String): ICombo? {
         val m =
-            reComboNew.find(line) ?: reComboOld.find(line) ?: reComboNoIdx.find(line) ?: return null
-        val dlStr = m.groupValues[3]
-        val ulStr = m.groupValues[4]
-        val fscNum = m.groupValues[5].toInt()
+            reComboNew.find(line)
+                ?: reComboOld.find(line)
+                ?: reComboNoCaIdx.find(line)
+                ?: return null
+        val dlStr = m.groupValues[2]
+        val ulStr = m.groupValues[3]
+        val fscNum = m.groupValues[4].toInt()
 
         val components = parseComboComponents(dlStr, ulStr)
         if (components.isNotEmpty()) {
@@ -421,7 +425,7 @@ object ImportMtkNr : ImportCapabilities {
                     band = bm.groupValues[2].toInt(),
                     bwClass = bm.groupValues[3][0],
                     pos = i,
-                )
+                ),
             )
         }
 
@@ -438,7 +442,7 @@ object ImportMtkNr : ImportCapabilities {
                     band = bm.groupValues[2].toInt(),
                     bwClass = bm.groupValues[3][0],
                     pos = i,
-                )
+                ),
             )
         }
 
@@ -449,10 +453,9 @@ object ImportMtkNr : ImportCapabilities {
         for (dl in dlEntries) {
             // Try positional match first
             var ulBwClass: Char? = null
-            val posMatch =
-                ulEntries.indexOfFirst {
-                    it.pos == dl.pos && it !in usedUl.map { idx -> ulEntries[idx] }
-                }
+            val posMatch = ulEntries.indexOfFirst {
+                it.pos == dl.pos && it !in usedUl.map { idx -> ulEntries[idx] }
+            }
             if (
                 posMatch >= 0 &&
                     ulEntries[posMatch].band == dl.band &&

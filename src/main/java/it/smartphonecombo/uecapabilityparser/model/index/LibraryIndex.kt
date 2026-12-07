@@ -23,7 +23,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Required
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 @Serializable
@@ -101,8 +100,9 @@ class LibraryIndex(outputCacheSize: Int?) {
 
         val validIds = runBlocking { validIdsDeferred.await().filterNotNull().toSet() }
 
-        val multiItemsFiltered =
-            multiItemsList.filter { it.indexLineIds.any { id -> validIds.contains(id) } }
+        val multiItemsFiltered = multiItemsList.filter {
+            it.indexLineIds.any { id -> validIds.contains(id) }
+        }
         val itemsFiltered = itemsList.filter { validIds.contains(it.id) }
 
         return LibraryIndexImmutable(itemsFiltered, multiItemsFiltered)
@@ -123,29 +123,25 @@ class LibraryIndex(outputCacheSize: Int?) {
             multiItems.sortWith(compareBy<MultiIndexLine>({ it.timestamp }, { it.id }).reversed())
 
             // Populate logType and logTypes for multiItems from referenced items
-            val multiItemsWithLogType =
-                multiItems.map { multiLine ->
-                    if (multiLine.indexLineIds.isNotEmpty()) {
-                        // Collect all unique log types from referenced items
-                        val allLogTypes =
-                            multiLine.indexLineIds
-                                .mapNotNull { itemId ->
-                                    items
-                                        .find { it.id == itemId }
-                                        ?.logType
-                                        ?.takeIf { it.isNotEmpty() }
-                                }
-                                .distinct()
+            val multiItemsWithLogType = multiItems.map { multiLine ->
+                if (multiLine.indexLineIds.isNotEmpty()) {
+                    // Collect all unique log types from referenced items
+                    val allLogTypes =
+                        multiLine.indexLineIds
+                            .mapNotNull { itemId ->
+                                items.find { it.id == itemId }?.logType?.takeIf { it.isNotEmpty() }
+                            }
+                            .distinct()
 
-                        if (allLogTypes.isNotEmpty()) {
-                            multiLine.copy(logType = allLogTypes.first(), logTypes = allLogTypes)
-                        } else {
-                            multiLine
-                        }
+                    if (allLogTypes.isNotEmpty()) {
+                        multiLine.copy(logType = allLogTypes.first(), logTypes = allLogTypes)
                     } else {
                         multiLine
                     }
+                } else {
+                    multiLine
                 }
+            }
 
             val newImmutableIndex = LibraryIndexImmutable(items.toList(), multiItemsWithLogType)
             cachedImmutable = newImmutableIndex
@@ -170,26 +166,24 @@ class LibraryIndex(outputCacheSize: Int?) {
         val jobs = mutableListOf<Job>()
 
         withContext(Dispatchers.Custom) {
-            val outputJobs =
-                outputFiles.forAsync {
-                    try {
-                        val newIndex = IndexLine.fromFile(it, inputFiles)
-                        putLine(newIndex)
-                    } catch (ex: Exception) {
-                        echoSafe("Error reading $it: $ex", true)
-                    }
+            val outputJobs = outputFiles.forAsync {
+                try {
+                    val newIndex = IndexLine.fromFile(it, inputFiles)
+                    putLine(newIndex)
+                } catch (ex: Exception) {
+                    echoSafe("Error reading $it: $ex", true)
                 }
+            }
             jobs.addAll(outputJobs)
 
-            val multiJobs =
-                multiFiles.forAsync {
-                    try {
-                        val newMultiIndex = MultiIndexLine.fromFile(it)
-                        putMultiLine(newMultiIndex)
-                    } catch (ex: Exception) {
-                        echoSafe("Error reading $it: $ex", true)
-                    }
+            val multiJobs = multiFiles.forAsync {
+                try {
+                    val newMultiIndex = MultiIndexLine.fromFile(it)
+                    putMultiLine(newMultiIndex)
+                } catch (ex: Exception) {
+                    echoSafe("Error reading $it: $ex", true)
                 }
+            }
             jobs.addAll(multiJobs)
         }
 

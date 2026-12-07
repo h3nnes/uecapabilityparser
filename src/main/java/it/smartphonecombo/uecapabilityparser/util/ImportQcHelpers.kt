@@ -99,8 +99,9 @@ object ImportQcHelpers {
         // A QCAT text dump can contain more than one log item type (e.g. 0xB0CD and 0xB826
         // packets of the same capture): only parse the payloads of the requested item, the
         // others would be decoded as garbage.
-        val inputArray =
-            payloads.filter { payload -> payload.qcItem == null || payload.qcItem == qcItem }
+        val inputArray = payloads.filter { payload ->
+            payload.qcItem == null || payload.qcItem == qcItem
+        }
         val otherItems = payloads.size - inputArray.size
         val list = mutableListWithCapacity<Capabilities>(inputArray.size)
         val importer = if (lte) Import0xB0CDBin else Import0xB826
@@ -122,7 +123,7 @@ object ImportQcHelpers {
 
         if (list.isEmpty() && otherItems > 0) {
             throw IllegalArgumentException(
-                "No 0x$qcItem payload found, the input only contains other log items"
+                "No 0x$qcItem payload found, the input only contains other log items",
             )
         }
 

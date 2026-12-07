@@ -161,7 +161,7 @@ object MtsAsn1Helpers {
             translator.decode("UERadioAccessCapabilityInformation", data.inputStream(), jsonWriter)
         } catch (ex: Exception) {
             System.err.println(
-                "Warning: Failed to decode UERadioAccessCapabilityInformation: ${ex.message}"
+                "Warning: Failed to decode UERadioAccessCapabilityInformation: ${ex.message}",
             )
             return null
         }
@@ -215,15 +215,14 @@ object MtsAsn1Helpers {
         // Undecodable containers are skipped so that the remaining ones can still be parsed,
         // but if every LTE/NR container failed the failure must not be hidden: callers would
         // otherwise get an empty capability (and reparse would overwrite valid stored data).
-        val hasSupportedContainer =
-            ueCap.any {
-                when (Rat.of(it.getString("rat-Type"))) {
-                    Rat.EUTRA,
-                    Rat.EUTRA_NR,
-                    Rat.NR -> true
-                    else -> false
-                }
+        val hasSupportedContainer = ueCap.any {
+            when (Rat.of(it.getString("rat-Type"))) {
+                Rat.EUTRA,
+                Rat.EUTRA_NR,
+                Rat.NR -> true
+                else -> false
             }
+        }
         if (hasSupportedContainer && map.isEmpty()) {
             throw IllegalArgumentException("Failed to decode UE capability containers")
         }

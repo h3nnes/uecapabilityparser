@@ -3,12 +3,12 @@ import com.diffplug.spotless.LineEnding
 import java.util.*
 
 plugins {
-    val kotlinVersion = "2.3.20"
+    val kotlinVersion = "2.4.21"
     kotlin("jvm") version kotlinVersion
     kotlin("plugin.serialization") version kotlinVersion
-    id("com.gradleup.shadow") version "9.4.1"
-    id("com.diffplug.spotless") version "8.4.0"
-    id("org.jetbrains.kotlinx.kover") version "0.9.8"
+    id("com.gradleup.shadow") version "9.6.1"
+    id("com.diffplug.spotless") version "8.11.0"
+    id("org.jetbrains.kotlinx.kover") version "0.9.11"
     id("maven-publish")
     application
 }
@@ -25,14 +25,15 @@ sourceSets {
     }
 }
 
-val tstypesImplementation: Configuration by
-    configurations.getting { extendsFrom(configurations.implementation.get()) }
+val tstypesImplementation: Configuration by configurations.getting {
+    extendsFrom(configurations.implementation.get())
+}
 
 dependencies {
     val mtsAsn1Version = "5bd77b9"
-    val javalinVersion = "7.1.0"
-    val coroutinesVersion = "1.10.2"
-    val kotlinxSerializationVer = "1.11.0"
+    val javalinVersion = "7.2.4"
+    val coroutinesVersion = "1.11.0"
+    val kotlinxSerializationVer = "1.13.0"
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:$coroutinesVersion")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:$kotlinxSerializationVer")
@@ -41,15 +42,15 @@ dependencies {
     implementation("com.github.handymenny.mts-asn1:mts-asn1-per:$mtsAsn1Version")
     implementation("com.github.handymenny.mts-asn1:mts-asn1-kotlin-per:$mtsAsn1Version")
     implementation("com.github.handymenny.mts-asn1:mts-asn1-kotlinx-json:$mtsAsn1Version")
-    implementation("org.slf4j:slf4j-nop:2.0.17")
-    implementation("com.github.ajalt.clikt:clikt:5.1.0")
+    implementation("org.slf4j:slf4j-nop:2.0.20")
+    implementation("com.github.ajalt.clikt:clikt:5.2.1")
     implementation("io.javalin:javalin:$javalinVersion")
     implementation("com.github.handymenny.pkts:pkts-core:8f78357")
 
     testImplementation("io.javalin:javalin-testtools:$javalinVersion")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:$coroutinesVersion")
-    testImplementation("io.mockk:mockk:1.14.9")
-    testImplementation("org.junit.jupiter:junit-jupiter:6.0.3")
+    testImplementation("io.mockk:mockk:1.14.12")
+    testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
     tstypesImplementation("dev.adamko.kxstsgen:kxs-ts-gen-core:0.2.4")
@@ -123,7 +124,7 @@ spotless {
 
 tasks.withType<SpotlessDiagnoseTask>().configureEach {
     notCompatibleWithConfigurationCache(
-        "Spotless Diagnose doesn't support the configuration cache."
+        "Spotless Diagnose doesn't support the configuration cache.",
     )
 }
 

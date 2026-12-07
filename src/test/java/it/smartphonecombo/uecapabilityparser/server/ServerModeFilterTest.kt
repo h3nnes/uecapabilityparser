@@ -105,7 +105,7 @@ internal class ServerModeFilterTest {
                         Comparator.HAS_ANY,
                         listOf(BandNrDetailsValue(78)),
                     ),
-                )
+                ),
             )
         javalinTest(
             request = Json.encodeToJsonElement(query).jsonObject,
@@ -127,7 +127,7 @@ internal class ServerModeFilterTest {
                                 ulMasterComponents = listOf(LteComponentUlValue(1)),
                                 dlSecondaryComponents = listOf(NrComponentDlValue(78)),
                                 ulSecondaryComponents = listOf(NrComponentUlValue(78)),
-                            )
+                            ),
                         ),
                     ),
                     CriteriaBands(
@@ -135,7 +135,7 @@ internal class ServerModeFilterTest {
                         Comparator.HAS_NONE,
                         listOf(BandLteDetailsValue(20)),
                     ),
-                )
+                ),
             )
 
         javalinTest(
@@ -158,7 +158,7 @@ internal class ServerModeFilterTest {
                                 ulMasterComponents = listOf(),
                                 dlSecondaryComponents = listOf(NrComponentDlValue(257)),
                                 ulSecondaryComponents = listOf(),
-                            )
+                            ),
                         ),
                     ),
                     CriteriaCombos(
@@ -168,10 +168,10 @@ internal class ServerModeFilterTest {
                             ComboValue(
                                 dlComponents = listOf(NrComponentDlValue(78)),
                                 ulComponents = listOf(),
-                            )
+                            ),
                         ),
                     ),
-                )
+                ),
             )
 
         javalinTest(
@@ -311,7 +311,7 @@ internal class ServerModeFilterTest {
             val response = client.post(endpoint, request)
             Assertions.assertEquals(HttpStatus.OK.code, response.code)
 
-            val actual = Json.custom().parseToJsonElement(response.body?.string() ?: "")
+            val actual = Json.custom().parseToJsonElement(response.body.string())
             val expected = Json.custom().parseToJsonElement(File(oraclePath).readText())
 
             Assertions.assertEquals(expected, actual)
@@ -326,7 +326,7 @@ internal class ServerModeFilterTest {
     }
 
     companion object {
-        private val path = "src/test/resources/server/"
+        private const val path = "src/test/resources/server/"
         private lateinit var app: JavalinApp
         private val dispatcher = StandardTestDispatcher()
 

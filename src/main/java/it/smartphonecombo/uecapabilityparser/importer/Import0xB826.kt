@@ -116,7 +116,7 @@ object Import0xB826 : ImportCapabilities {
                 "0xB826 header is not valid (version $version, " +
                     "${header.numCombos} combos, total ${header.totalCombos}, " +
                     "index ${header.index}). The payload is probably encrypted (e.g. an OrangeIP " +
-                    "secure log) or truncated, so it can't be parsed."
+                    "secure log) or truncated, so it can't be parsed.",
             )
         }
 
@@ -128,7 +128,7 @@ object Import0xB826 : ImportCapabilities {
             throw IllegalArgumentException(
                 "0xB826 payload ended after ${listCombo.size}/$numCombos combos. " +
                     "The payload is probably encrypted (e.g. an OrangeIP secure log) or " +
-                    "truncated, so it can't be parsed."
+                    "truncated, so it can't be parsed.",
             )
         }
 
@@ -138,7 +138,7 @@ object Import0xB826 : ImportCapabilities {
                     prefix = "[",
                     postfix = "]",
                     transform = ICombo::toCompactStr,
-                )
+                ),
             )
         }
 
@@ -215,7 +215,7 @@ object Import0xB826 : ImportCapabilities {
 
     /** Parses a combo */
     private fun parseCombo(stream: InputStream, version: Int, source: String?): ICombo {
-        if (version >= 8 && version < 22) {
+        if (version in 8..<22) {
             stream.skipBytes(3)
         }
 
@@ -500,7 +500,7 @@ object Import0xB826 : ImportCapabilities {
                 nrBand.scs = getDefaultScsFromBand(band)
                 val maxBWindex = byte3.readNBits(1, offset = 7).insert(byte4.readNBits(6), 1)
                 nrBand.maxBandwidthDl = getBWFromIndexV17(maxBWindex)
-                var maxBwIndexUl = byte4.readNBits(2, offset = 6).insert(byte5.readNBits(5), 2)
+                val maxBwIndexUl = byte4.readNBits(2, offset = 6).insert(byte5.readNBits(5), 2)
                 nrBand.maxBandwidthUl = getBWFromIndexV17(maxBwIndexUl)
             } else if (version >= 17) {
                 val maxBWindex = byte4.readNBits(6, offset = 2).insert(byte5.readNBits(1), 6)
