@@ -21,7 +21,7 @@ enum class LogType(val description: String) {
     @SerialName("") INVALID(""),
     H("UE Capability Hex Dump"),
     W("Wireshark UE Capability Information"),
-    N("NSG UE Capability Information"),
+    N("NSG/Efira/Airscreen UE Capability Information"),
     C("Carrier policy"),
     CNR("NR Cap Prune"),
     E("28874 nvitem binary"),

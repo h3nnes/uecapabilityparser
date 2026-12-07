@@ -356,6 +356,50 @@ internal class CliJsonOutputTest {
     }
 
     @Test
+    fun testEfiraMtkEutra() {
+        testEfira("efiraMtkEutra.txt", "efiraMtkEutra.json")
+    }
+
+    @Test
+    fun testEfiraMtkEndc() {
+        testEfira("efiraMtkEndc.txt", "efiraMtkEndc.json")
+    }
+
+    @Test
+    fun testEfiraMtkNr() {
+        testEfira("efiraMtkNr.txt", "efiraMtkNr.json")
+    }
+
+    @Test
+    fun testEfiraQcomEutra() {
+        testEfira("efiraQcomEutra.txt", "efiraQcomEutra.json")
+    }
+
+    @Test
+    fun testEfiraQcomEndc() {
+        testEfira("efiraQcomEndc.txt", "efiraQcomEndc.json")
+    }
+
+    @Test
+    fun testEfiraQcomNr() {
+        testEfira("efiraQcomNr.txt", "efiraQcomNr.json")
+    }
+
+    private fun testEfira(inputFilename: String, oracleFilename: String) {
+        test(
+            "-i",
+            "$path/input/$inputFilename",
+            "-t",
+            "N",
+            "-j",
+            "-",
+            "--json-pretty-print",
+            "--suppress-annoying-messages",
+            oracleFilename = oracleFilename,
+        )
+    }
+
+    @Test
     fun testOsixMrdc() {
         test(
             "-i",
