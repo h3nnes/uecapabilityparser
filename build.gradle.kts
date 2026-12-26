@@ -15,9 +15,13 @@ plugins {
 
 repositories {
     mavenCentral()
-    maven {
-        url = uri("https://jitpack.io")
-        content { includeGroupAndSubgroups("com.github.handymenny") }
+    // Look for the handymenny libraries only on JitPack, and for nothing else there
+    exclusiveContent {
+        forRepository { maven("https://jitpack.io") }
+        filter {
+            includeGroup("com.github.handymenny.uecapabilityparser-asn1")
+            includeGroup("com.github.handymenny.uecapabilityparser-pcap")
+        }
     }
 }
 
@@ -107,6 +111,13 @@ tasks {
 application { mainClass.set("it.smartphonecombo.uecapabilityparser.cli.Main") }
 
 kotlin { jvmToolchain(17) }
+
+kover {
+    currentProject {
+        // Instrumenting the dependencies slows down the tests and doesn't affect the report
+        instrumentation { includedClasses.add("it.smartphonecombo.uecapabilityparser.*") }
+    }
+}
 
 spotless {
     format("misc") {

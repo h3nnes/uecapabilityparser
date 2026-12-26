@@ -1,14 +1,31 @@
 name: "CodeQL"
 
 on:
-  push:
-    branches: [ "main" ]
   schedule:
-    - cron: '23 0 * * 3'
+    - cron: '47 1 * * *'
 
 jobs:
+  check:
+    name: Check new commits
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      commits: ${{ steps.log.outputs.commits }}
+
+    steps:
+    - id: log
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        since=$(date -u -d '25 hours ago' +%FT%TZ)
+        commits=$(gh api "repos/$GITHUB_REPOSITORY/commits?sha=$GITHUB_SHA&since=$since" --jq length)
+        echo "commits=$commits" >> "$GITHUB_OUTPUT"
+
   analyze:
     name: Analyze
+    needs: check
+    if: needs.check.outputs.commits != '0'
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -37,11 +54,15 @@ jobs:
         distribution: 'temurin'
         java-version: '17'
 
+    - name: Configure gradle for CI
+      if: matrix.language == 'java'
+      run: mkdir -p ~/.gradle/init.d && cp .github/gradle/ci.init.gradle.kts ~/.gradle/init.d/
+
     - name: Setup gradle
       if: matrix.language == 'java'
       uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       with:
-        cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+        cache-cleanup: never # Done by ci.init.gradle.kts
 
     # Initializes the CodeQL tools for scanning.
     - name: Initialize CodeQL
