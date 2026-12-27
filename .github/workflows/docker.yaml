@@ -94,6 +94,7 @@ jobs:
           tags: |
             type=semver,pattern=v{{version}}
             type=semver,pattern=v{{major}}.{{minor}}
+            type=ref,event=tag
             type=schedule
             type=schedule,pattern={{date 'YYYY-MM-DD'}}
             type=raw,value=nightly,priority=1000,enable=${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
