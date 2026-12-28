@@ -1,7 +1,10 @@
 package it.smartphonecombo.uecapabilityparser.server
 
 import io.mockk.every
+import io.mockk.mockkObject
 import io.mockk.mockkStatic
+import io.mockk.unmockkObject
+import io.mockk.verify
 import it.smartphonecombo.uecapabilityparser.UtilityForTests.RECREATE_ORACLES
 import it.smartphonecombo.uecapabilityparser.UtilityForTests.copyDirectory
 import it.smartphonecombo.uecapabilityparser.UtilityForTests.deleteDirectory
@@ -54,6 +57,7 @@ internal class ServerModeReparseTest {
 
     @AfterEach
     fun teardown() {
+        unmockkObject(IOUtils)
         try {
             deleteDirectory(tmpStorePath)
         } catch (_: Exception) {}
@@ -150,6 +154,24 @@ internal class ServerModeReparseTest {
         )
     }
 
+    // The device is only in the NSG file, not in the stored inputs
+    @Test
+    fun testReparseForceNsg() {
+        val oracle = "$resourcesPath/oracleForReparse/forceNsg"
+
+        test(
+            arrayOf("server", "-p", "0", "--store", "$tmpStorePath/nsg", "--reparse", "force"),
+            oracle,
+            "$tmpStorePath/nsg",
+        )
+
+        // the sizes compared above are too coarse to notice missing metadata
+        assertEquals(
+            readCapabilities(oracle).map(Capabilities::metadata),
+            readCapabilities("$tmpStorePath/nsg").map(Capabilities::metadata),
+        )
+    }
+
     // Upload stored before the RF and PM lists were split, its id is used by the existing links
     @Test
     fun reparseKeepsMerged0xB826() {
@@ -217,6 +239,31 @@ internal class ServerModeReparseTest {
         }
 
         assertTrue(File("$tmpStorePath/good/temp").walk().none(File::isFile))
+    }
+
+    @Test
+    fun skippedItemsAreReported() {
+        mockkObject(IOUtils)
+
+        // failed at the first start, skipped at the second one
+        reparseAuto("$tmpStorePath/bad")
+        reparseAuto("$tmpStorePath/bad")
+        verify(exactly = 2) {
+            IOUtils.echoSafe(match { "Items that can't be reparsed: 3." in "$it" }, true)
+        }
+    }
+
+    @Test
+    fun nothingIsReportedWithoutErrors() {
+        mockkObject(IOUtils)
+
+        reparseAuto("$tmpStorePath/good")
+        verify(exactly = 0) { IOUtils.echoSafe(any(), true) }
+    }
+
+    private fun reparseAuto(store: String) {
+        Main.main(arrayOf("server", "-p", "0", "--store", store, "--reparse", "auto"))
+        dispatcher.scheduler.advanceUntilIdle()
     }
 
     /** Reparse a store after [breakStore], then check that its uncompressed files are unchanged */
