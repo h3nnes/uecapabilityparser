@@ -132,6 +132,18 @@ object Routes {
         ctx.json(result)
     }
 
+    fun storeSetDescription(ctx: Context, editor: StoreEditor) {
+        val request = ctx.bodyAsClass<RequestDescription>()
+        validateId(request.id)
+        if (!editor.setDescription(request.id, request.description.trim())) ctx.notFound()
+    }
+
+    fun storeDelete(ctx: Context, editor: StoreEditor) {
+        val request = ctx.bodyAsClass<RequestDelete>()
+        validateId(request.id)
+        if (!editor.delete(request.id)) ctx.notFound()
+    }
+
     fun getOpenApi(ctx: Context) {
         val openapi = {}.javaClass.getResourceAsStream("/swagger/openapi.json")
         if (openapi != null) {

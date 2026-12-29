@@ -57,6 +57,21 @@ class LibraryIndex(outputCacheSize: Int?) {
         }
     }
 
+    fun removeLine(id: String) {
+        synchronized(lock) {
+            items.remove(id)
+            outputCache.remove(id)
+            cachedImmutable = null
+        }
+    }
+
+    fun removeMultiLine(id: String) {
+        synchronized(lock) {
+            multiItems.remove(id)
+            cachedImmutable = null
+        }
+    }
+
     fun find(id: String): IndexLine? = items[id]
 
     fun findMulti(id: String): MultiIndexLine? = multiItems[id]

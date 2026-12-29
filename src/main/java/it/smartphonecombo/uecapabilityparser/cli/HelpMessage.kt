@@ -66,6 +66,8 @@ object HelpMessage {
         "Website allowed to call the API, e.g. https://example.org. Can be repeated. If not set, any website is allowed. To use the Web UI, its own address must be listed too"
     const val CORS_WARNING =
         "Warning: to use the Web UI, also pass to --cors-origin the address you open it with. Behind a reverse proxy it's the public one, e.g. https://parser.example.org, otherwise e.g. http://localhost:8080 (use a fixed --port)"
+    const val ADMIN_TOKEN =
+        "Allow to edit and delete the stored capabilities with this token. If it isn't set, they can't be edited. Prefer the environment variable UECAP_ADMIN_TOKEN, because options are visible in the process list"
     const val LIBRARY_CACHE =
         "Number of items to cache, each items occupies ~4-80KB of RAM. 0 = disabled, -1 = unlimited."
     const val ANNOYING_MESSAGE_OPTION = "Don't ask to support the project"

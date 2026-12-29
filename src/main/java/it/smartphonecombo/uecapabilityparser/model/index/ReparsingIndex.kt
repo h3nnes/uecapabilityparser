@@ -24,6 +24,8 @@ class ReparsingIndex {
     fun putAll(lines: List<ReparsingIndexLine>) =
         synchronized(lock) { map.putAll(lines.associateBy { it.id }) }
 
+    fun remove(id: String) = synchronized(lock) { map.remove(id) }
+
     fun getAll(): List<ReparsingIndexLine> = synchronized(lock) { map.values.toList() }
 
     fun store(path: String) {

@@ -57,7 +57,8 @@ class JavalinApp {
     private val store = Config["store"]
     private val corsOrigins = Config["corsOrigins"].orEmpty().split(",").filter(String::isNotEmpty)
     private val index = LibraryIndex(maxOutputCache)
-    private var storeInitialized = false
+    @Volatile private var storeInitialized = false
+    private val adminToken = Config["adminToken"]?.takeIf(String::isNotBlank)
 
     fun newServer(): Javalin {
         val server = Javalin.create { config ->
@@ -377,10 +378,28 @@ class JavalinApp {
                 addRoute("/store/list/filtered", post = true) {
                     Routes.storeListFiltered(it, index, store)
                 }
+                // Without a token the store is read-only
+                if (adminToken != null) addEditRoutes(StoreEditor(store, index, adminToken))
             }
 
             addRoute("/status") { Routes.status(it, maxRequestSize, endpoints) }
         }
+
+    private fun addEditRoutes(editor: StoreEditor) {
+        fun addEditRoute(path: String, handler: Handler) =
+            addRoute(path, post = true) { ctx ->
+                when {
+                    !editor.isAuthorized(ctx.header("Authorization")) ->
+                        ctx.status(HttpStatus.UNAUTHORIZED)
+                    // Reparsing could write back the old files
+                    !storeInitialized -> ctx.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    else -> handler.handle(ctx)
+                }
+            }
+
+        addEditRoute("/store/setDescription") { Routes.storeSetDescription(it, editor) }
+        addEditRoute("/store/delete") { Routes.storeDelete(it, editor) }
+    }
 
     private fun addRoute(vararg paths: String, post: Boolean = false, handler: Handler) {
         for (path in paths) {

@@ -7,6 +7,8 @@ import it.smartphonecombo.uecapabilityparser.model.MultiCapabilities
 import it.smartphonecombo.uecapabilityparser.model.index.LibraryIndexImmutable
 import it.smartphonecombo.uecapabilityparser.query.Query
 import it.smartphonecombo.uecapabilityparser.server.RequestCsv
+import it.smartphonecombo.uecapabilityparser.server.RequestDelete
+import it.smartphonecombo.uecapabilityparser.server.RequestDescription
 import it.smartphonecombo.uecapabilityparser.server.RequestMultiPart
 import it.smartphonecombo.uecapabilityparser.server.ServerStatus
 
@@ -28,6 +30,8 @@ internal object TsTypesGenerator {
                 MultiCapabilities.serializer(),
                 ServerStatus.serializer(),
                 RequestCsv.serializer(),
+                RequestDescription.serializer(),
+                RequestDelete.serializer(),
                 RequestMultiPart.serializer(),
                 Query.serializer(),
             )

@@ -255,6 +255,8 @@ object Server : CliktCommand(name = "server") {
             option("--reparse", help = HelpMessage.REPARSE, metavar = "Strategy")
                 .choice("off", "auto", "force")
                 .default("off")
+        val adminToken by
+            option("--admin-token", help = HelpMessage.ADMIN_TOKEN, envvar = "UECAP_ADMIN_TOKEN")
         val cache by
             option("--cache", metavar = "Items", help = HelpMessage.LIBRARY_CACHE)
                 .int()
@@ -322,6 +324,7 @@ object Server : CliktCommand(name = "server") {
             Config["compression"] = it.compression.toString()
             Config["reparse"] = it.reparse
             Config["cache"] = it.cache.toString()
+            Config["adminToken"] = it.adminToken.orEmpty()
         }
 
         // Start server

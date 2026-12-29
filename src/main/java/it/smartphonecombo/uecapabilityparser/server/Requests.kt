@@ -63,6 +63,10 @@ class RequestParse(
     }
 }
 
+@Serializable class RequestDescription(val id: String, val description: String)
+
+@Serializable class RequestDelete(val id: String)
+
 @Serializable
 class RequestMultiPart(
     val inputIndexes: List<Int>,
